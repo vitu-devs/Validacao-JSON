@@ -1,0 +1,44 @@
+# Mapeamento configurável de colunas das planilhas
+# Permite adaptar o validador a diferentes formatos de export
+
+export:
+  # Planilha export_tickets_audit_companyId=...
+  json_column: "S"  # Coluna que contém o JSON recebido
+  # Alternativa por índice (0-based): json_column_index: 18
+
+template:
+  # Planilha ETAPA_TEMPLATE_ ou BIN_TEMPLATE_
+  produtos_sheet: "produtos a cadastras"
+  codigo_barras_column: "A"  # Coluna com códigos de barras válidos
+  etapas:
+    - "ETAPA 1"
+    - "ETAPA 2"
+    - "ETAPA 3"
+
+# Mapeamento canal de venda: codigo -> descrição esperada
+canal_venda:
+  strict_mode: false  # true = match exato, false = prefix match
+  mapeamento:
+    1: "VENDA NA LOJA"
+    2: "E-COMMERCE"
+    3: "IFOOD"
+    4: "RAPPI"
+    6: "OUTROS"
+    7: "ZÉ DELIVERY"
+
+# Códigos de tipo de pagamento válidos
+tipos_pago_validos: [9, 10, 11, 12, 13, 14, 15]
+
+# Códigos de cartão (exigem bin, ultimosDigitosTarjeta, etc quando aplicável)
+tipos_pago_cartao: [10, 13, 15]
+
+# Fechamento Diário - colunas do Excel
+fechamento:
+  codigo_loja: "D"      # Coluna D
+  codigo_caixa: "E"     # Coluna E
+  metodo: "F"           # agregarCierreDiario | agregarMovimiento
+  data_comercial: "G"   # Data comercial (YYYY-MM-DD)
+  request: "S"          # JSON (Request)
+  status_retorno: "I"   # Status HTTP/resultado da integração (esperado 200)
+  versao_pdv: "O"       # Coluna O → Versão PDV (consistência interna)
+  versao_backend: "N"   # Coluna N → Versão BackEnd (consistência interna)
