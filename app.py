@@ -12,6 +12,7 @@ from engine import run_validation
 from engine_unified import run_unified_validation
 from loaders import json_string_to_dataframe, load_config, load_template_etapa_rules
 from report import export_to_bytes, results_to_text
+from report_dev import results_to_developer_report
 
 
 st.set_page_config(
@@ -75,18 +76,35 @@ def render_results(results: list, summary: dict, tipo: str = "unified"):
         df_res = df_res[[c for c in cols_display if c in df_res.columns]]
         st.dataframe(df_res, use_container_width=True, hide_index=True)
 
-        text_for_copy = results_to_text(results, summary, tipo)
-        st.text_area("Texto para copiar (Ctrl+C)", value=text_for_copy, height=200)
+        st.subheader("📋 Relatório para desenvolvedores")
+        dev_report = results_to_developer_report(results, summary, tipo)
+        st.text_area(
+            "Relatório acionável – copie para issue/ticket (Ctrl+C)",
+            value=dev_report,
+            height=300,
+            help="Formato claro e direto para quem vai corrigir o JSON. Agrupa erros repetidos.",
+        )
+        with st.expander("Ver relatório técnico detalhado"):
+            text_for_copy = results_to_text(results, summary, tipo)
+            st.text_area("Texto técnico (Ctrl+C)", value=text_for_copy, height=200, key="tech_report")
 
         st.subheader("💾 Salvar relatório")
-        c1, c2, c3 = st.columns(3)
+        c1, c2, c3, c4 = st.columns(4)
         with c1:
+            st.download_button(
+                "📋 Relatório para dev (.txt)",
+                data=dev_report.encode("utf-8"),
+                file_name="relatorio_correcao.txt",
+                mime="text/plain",
+                help="Relatório acionável para copiar em issue/ticket",
+            )
+        with c2:
             data_xlsx, name_xlsx = export_to_bytes(results, summary, "xlsx", tipo)
             st.download_button("Baixar Excel", data=data_xlsx, file_name=name_xlsx, mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        with c2:
+        with c3:
             data_csv, name_csv = export_to_bytes(results, summary, "csv", tipo)
             st.download_button("Baixar CSV", data=data_csv, file_name=name_csv, mime="text/csv")
-        with c3:
+        with c4:
             data_json, name_json = export_to_bytes(results, summary, "json", tipo)
             st.download_button("Baixar JSON", data=data_json, file_name=name_json, mime="application/json")
     else:
